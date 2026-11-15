@@ -70,6 +70,7 @@ void updateStatusDisplay(const char* status);
 bool connectToReader();
 
 void requestData();
+void softResetOBD();
 void displayData(uint8_t *rawData, bool oldData);
 
 // Bluetooth and connection constants
@@ -109,9 +110,12 @@ int prevData[numFields];
 
 static int battIndex = 1;
 
-// Initialise reponse timeout timer, threshold is 2000ms
+// Initialise reponse timeout timer
 unsigned long responseTimer = 0;
-unsigned long responseTimeoutThresh = 2000; // ms
+unsigned long responseTimeoutThresh = 5000; // ms
+
+// Flag to indicate no data received and reset required
+bool resetRequired = false;
 
 // ------------------ Callback functions ---------------------------------------
 // Callback class for Bluetooth
@@ -172,6 +176,9 @@ void notifyCallback(BLERemoteCharacteristic* characteristic, uint8_t* data, size
     {
         updateStatusDisplay("no data");
         displayLock = true;
+
+        // Soft reset the OBDII reader
+        resetRequired = true;
     }
 
     // Check if OBDII reader has responded with '>', indicating it is ready for another command
@@ -268,9 +275,17 @@ void loop(void)
     {
         if (!waitingForResponse)
         {
-            // Request data from the OBDII reader
-            requestData();
+            // Request data from the OBDII reader, but first check if we need to reset
+            if (resetRequired)
+            {
+                softResetOBD();
+            }
+            else
+            {
+                requestData();
 
+            }
+            
             // Set flag to prevent spam
             waitingForResponse = true;
 
@@ -419,6 +434,24 @@ void requestData()
 
     // Send request
     pTxCharacteristic->writeValue(req);
+}
+
+// Function to soft restart ("warm start") the OBDII reader
+void softResetOBD()
+{
+    // Define request
+    char wsCommand[7] = "AT WS\r";
+
+    Serial.println(wsCommand);
+
+    // Send request
+    pTxCharacteristic->writeValue(wsCommand);
+
+    // Toggle reset flag
+    resetRequired = false;
+
+    // Report to serial
+    Serial.println("Soft resetting adapter.");
 }
 
 // Function to parse and display received data
