@@ -500,12 +500,21 @@ void displayData(uint8_t *rawData, bool oldData)
         case 1:
             if (!oldData)
             {
-                // Battery voltage is returned like 12.6V
-                parsedString[0] = rawData[0];
-                parsedString[1] = rawData[1];
-                parsedString[2] = rawData[3];
-                
-                displayValue = (int)strtol(parsedString, NULL, 10); // Store as 126
+                // When battery voltage is requested, the command is returned
+                // If so, just display the last value
+                if (strstr((const char*)rawData, "ATRV") == NULL)
+                {
+                    // Battery voltage is returned like 12.6V
+                    parsedString[0] = rawData[0];
+                    parsedString[1] = rawData[1];
+                    parsedString[2] = rawData[3];
+                    
+                    displayValue = (int)strtol(parsedString, NULL, 10); // Store as 126
+                }
+                else
+                {
+                    displayValue = prevData[counter];
+                }
             }
 
             // Update display
