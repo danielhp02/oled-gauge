@@ -180,6 +180,12 @@ void notifyCallback(BLERemoteCharacteristic* characteristic, uint8_t* data, size
         // Soft reset the OBDII reader
         resetRequired = true;
     }
+    // Check if vehicle is off
+    else if (strstr((const char*)data, "UNABLE TO CONNECT"))
+    {
+        updateStatusDisplay("zzz");
+        displayLock = true;
+    }
 
     // Check if OBDII reader has responded with '>', indicating it is ready for another command
     // Check first two characters in case this message does not contain other data
