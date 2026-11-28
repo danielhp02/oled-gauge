@@ -221,8 +221,8 @@ void setup(void)
     // Wait for serial to initialise
     delay(2000);
 
-    // Initialise button as an input
-    pinMode(sw_pin, INPUT);
+    // Initialise button as an input with the internal pullup resistor
+    pinMode(sw_pin, INPUT_PULLUP);
 
     // ------ Initialise BLE ------ 
     Serial.println("Initialising BLE\n");
@@ -668,6 +668,7 @@ void renderStatus(const char* statusText)
 }
 
 // Check for a rising edge of a pushbutton on a given pin. Includes 15 ms debounce
+// given active low, this checks for press
 char checkButtonPress(int pin, int* button_state, int* last_button_state)
 {
     // Initialise return value to false
@@ -679,8 +680,8 @@ char checkButtonPress(int pin, int* button_state, int* last_button_state)
     // Check if state has changed
     if (*button_state != *last_button_state)
     {
-        // Check if the new state is HIGH (rising edge)
-        if (*button_state == HIGH)
+        // Check if the new state is LOW (falling edge)
+        if (*button_state == LOW)
         {
             // Set return value to true
             button_pressed = 1;
