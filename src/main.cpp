@@ -32,9 +32,9 @@
     // SPI
     constexpr int spi_clk   = SCK;       // 4
     constexpr int spi_data  = MOSI;      // 6
-    constexpr int spi_rst   = 9;
+    constexpr int spi_rst   = 0;
     constexpr int spi_cs    = SS;        // 7
-    constexpr int spi_dc    = 8;
+    constexpr int spi_dc    = 1;
 
     // Input
     constexpr int sw_pin = 3;
